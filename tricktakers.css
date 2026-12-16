@@ -1,65 +1,378 @@
-/**
- *------
- * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
- * tricktakers implementation : © <Your name here> <Your email address here>
- *
- * This code has been produced on the BGA studio platform for use on http://boardgamearena.com.
- * See http://en.boardgamearena.com/#!doc/Studio for more information.
- * -----
- */
+#tricktakers-game {
+    --tt-ink: #20272b;
+    --tt-muted: #647078;
+    --tt-paper: #fffdf7;
+    --tt-line: #cbd2d2;
+    color: var(--tt-ink);
+    font-family: Arial, sans-serif;
+    margin: 0 auto;
+    max-width: 1100px;
+    padding: 10px;
+}
 
-/*
-    This is the CSS stylesheet of your game User Interface.
-    
-    Styles defined on this file will be applied to HTML elements you create (in Game.js).
-    
-    Usually, you are using CSS to:
-    
-    1°) define the overall layout of your game
-        (ex: place the board on the top left, place player's hand beside, place the deck on the right, ...).
+#tricktakers-game *,
+#tricktakers-game *::before,
+#tricktakers-game *::after {
+    box-sizing: border-box;
+}
 
-    2°) create your CSS-sprites:
-        All images of your games should be gathered into a small number of image files. Then, using
-        background-image and background-position CSS properties, you create HTML blocks that can 
-        display these images correctly (see example below).
-    
-    3°) ... anything else:
-        It is really easy to add and remove CSS classes dynamically from your Javascript with
-        dojo.addClass and dojo.removeClass. It is also easy to check if an element has a class
-        (dojo.hasClass) or to get all elements with a specific class (dojo.query). This is why,
-        very often, using CSS classes for the logic of your user interface allow you to do complex
-        thing easily.
-        
-        
-     Note: on the production platform, this file will be compressed and comments will be removed.
-           Consequently, don't hesitate to put as many comments as necessary.
-*/
+.tt-panel {
+    background: #f5f5f0;
+    border: 1px solid var(--tt-line);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    padding: 12px;
+}
 
+.tt-panel h2,
+.tt-panel h3,
+.tt-player-zone h3 {
+    margin: 0 0 10px;
+}
 
-/* Note: you must not use any @import directive */
+#tricktakers-status {
+    background: #25343b;
+    border-color: #25343b;
+    color: #fff;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
 
+#tricktakers-status div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
 
-/********* You can start writing your CSS below this line: **********/
+#tricktakers-status span {
+    color: #c9d5d8;
+    font-size: 12px;
+    text-transform: uppercase;
+}
 
+#tricktakers-status strong {
+    font-size: 18px;
+}
 
-/*
-    Example of CSS sprites (a black token and a white token, 20x20px each, embedded in the same "tokens.png" 40x20px image):
+.tt-trick-panel,
+.tt-hand-panel {
+    min-height: 190px;
+    position: relative;
+}
 
-    .white_token {
-        background-image: url('img/tokens.png');
-        background-position: 0px 0px;
+.tt-card-stock {
+    min-height: 136px;
+}
+
+.tt-trick-stock,
+.tt-hand-stock {
+    align-items: center;
+    justify-content: center;
+}
+
+.tt-empty {
+    color: var(--tt-muted);
+    font-style: italic;
+    margin: 8px 0 0;
+    text-align: center;
+}
+
+.tt-empty[hidden] {
+    display: none;
+}
+
+#tricktakers-players {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-bottom: 12px;
+}
+
+.tt-player-zone {
+    background: var(--tt-paper);
+    border: 1px solid var(--tt-line);
+    border-top: 5px solid var(--tt-player-color);
+    border-radius: 7px;
+    padding: 10px;
+}
+
+.tt-player-character {
+    background: #e8eceb;
+    border: 1px dashed #a8b2b2;
+    border-radius: 5px;
+    color: var(--tt-muted);
+    min-height: 42px;
+    padding: 11px;
+    text-align: center;
+}
+
+.tt-player-stats {
+    display: grid;
+    gap: 5px;
+    grid-template-columns: 1fr 1fr;
+    margin: 10px 0 0;
+}
+
+.tt-player-stats div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: space-between;
+}
+
+.tt-player-stats dt {
+    color: var(--tt-muted);
+    font-size: 12px;
+}
+
+.tt-player-stats dd {
+    font-weight: bold;
+    margin: 0;
+}
+
+.tt-player-panel {
+    align-items: center;
+    border-left: 3px solid var(--tt-player-color);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 11px;
+    gap: 8px;
+    margin-top: 4px;
+    padding-left: 5px;
+}
+
+.tricktakers-card {
+    flex: 0 0 auto;
+    height: 132px;
+    width: 92px;
+}
+
+.tricktakers-card .card-sides,
+.tricktakers-card .card-side,
+.tricktakers-card-front,
+.tricktakers-card-back {
+    height: 100%;
+    width: 100%;
+}
+
+.tt-card-face {
+    background: var(--tt-paper);
+    border: 2px solid #7d898c;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px #0002;
+    color: #263137;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+.tt-card-number[data-suit="red"] {
+    border-color: #b53939;
+    color: #a82929;
+}
+
+.tt-card-number[data-suit="blue"] {
+    border-color: #3267ae;
+    color: #275b9e;
+}
+
+.tt-card-number[data-suit="green"] {
+    border-color: #37804c;
+    color: #28723e;
+}
+
+.tt-card-number[data-suit="black"] {
+    border-color: #30353b;
+    color: #20242a;
+}
+
+.tt-card-corner {
+    font-size: 19px;
+    font-weight: bold;
+    left: 7px;
+    position: absolute;
+    top: 5px;
+}
+
+.tt-card-corner-bottom {
+    bottom: 5px;
+    left: auto;
+    right: 7px;
+    top: auto;
+    transform: rotate(180deg);
+}
+
+.tt-card-value {
+    align-items: center;
+    display: flex;
+    font-size: 50px;
+    inset: 0;
+    justify-content: center;
+    position: absolute;
+}
+
+.tt-card-special {
+    align-items: center;
+    display: flex;
+    font-size: 17px;
+    inset: 8px;
+    justify-content: center;
+    line-height: 1.25;
+    position: absolute;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.tt-card-rare {
+    background: #fff5d6;
+    border-color: #b78616;
+    color: #795609;
+}
+
+.tt-card-flag {
+    background: #fff;
+    border-color: #a8afb2;
+    color: #57636a;
+}
+
+.tt-card-berserk {
+    background: #f7e5e1;
+    border-color: #8f3028;
+    color: #8f3028;
+}
+
+.tricktakers-card-back.tt-card-back {
+    background: repeating-linear-gradient(135deg, #263d48 0 8px, #314f5b 8px 16px);
+    border-color: #172a32;
+    color: #fff;
+}
+
+.tt-card-back span {
+    align-items: center;
+    border: 1px solid #d8e2e4;
+    border-radius: 4px;
+    display: flex;
+    font-size: 17px;
+    font-weight: bold;
+    inset: 10px;
+    justify-content: center;
+    line-height: 1.35;
+    position: absolute;
+    text-align: center;
+}
+
+.tt-component-reference summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.tt-reference-content {
+    padding-top: 12px;
+}
+
+.tt-reference-stock {
+    overflow-x: auto;
+    padding: 3px 3px 8px;
+}
+
+.tt-card-legend {
+    color: var(--tt-muted);
+    font-size: 13px;
+}
+
+.tt-character-reference {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tt-character-card {
+    align-items: center;
+    background: var(--tt-paper);
+    border: 1px solid #879498;
+    border-radius: 6px;
+    display: flex;
+    gap: 8px;
+    min-height: 48px;
+    padding: 8px 12px;
+}
+
+.tt-character-card strong {
+    background: #344b55;
+    border-radius: 3px;
+    color: #fff;
+    padding: 3px 5px;
+}
+
+.tt-token-reference {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.tt-token-reference > span {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+}
+
+.tt-crown {
+    align-items: center;
+    border: 2px solid;
+    border-radius: 50% 50% 35% 35%;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: bold;
+    height: 30px;
+    justify-content: center;
+    width: 30px;
+}
+
+.tt-crown-gold {
+    background: #f5cf55;
+    border-color: #9c7210;
+    color: #5d450c;
+}
+
+.tt-crown-black {
+    background: #30353b;
+    border-color: #111;
+    color: #fff;
+}
+
+.tt-token {
+    border: 1px solid;
+    border-radius: 4px;
+    display: inline-block;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 5px 7px;
+}
+
+.tt-token-lead {
+    background: #e5f1f5;
+    color: #26586c;
+}
+
+.tt-token-uprising {
+    background: #f7e5e1;
+    color: #8f3028;
+}
+
+.tt-token-reserve {
+    background: #ece9f4;
+    color: #5c4d7a;
+}
+
+@media (max-width: 600px) {
+    #tricktakers-status {
+        grid-template-columns: 1fr 1fr;
     }
-    .black_token {
-        background-image: url('img/tokens.png');
-        background-position: -20px 0px;
+
+    .tt-player-stats {
+        grid-template-columns: 1fr;
     }
-    .token {
-        width: 20px;
-        height: 20px;
-        background-repeat: none;
-    }
-*/
-
-
-
-
+}

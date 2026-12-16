@@ -122,7 +122,7 @@ class Game extends \Bga\GameFramework\Table
      * - when the game starts
      * - when a player refreshes the game page (F5)
      */
-    protected function getAllDatas(int $currentPlayerId): array
+    public function getAllDatas(int $currentPlayerId): array
     {
         $result = [];
         // WARNING: We must only return information visible by the current player (using $currentPlayerId).

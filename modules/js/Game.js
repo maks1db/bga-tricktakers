@@ -1,235 +1,291 @@
-/**
- *------
- * BGA framework: Gregory Isabelli & Emmanuel Colin & BoardGameArena
- * tricktakers implementation : © <Your name here> <Your email address here>
- *
- * This code has been produced on the BGA studio platform for use on http://boardgamearena.com.
- * See http://en.boardgamearena.com/#!doc/Studio for more information.
- * -----
- * 
- * In this file, you are describing the logic of your user interface, in Javascript language.
- *
- */
-
-// To use the BGA libs, save their latest .d.ts files at the root of your game.
-// Documentation and demos:
-// https://doc.studio.boardgamearena.com/framework-documentation/front-end/libs/bga-animations/
-// https://doc.studio.boardgamearena.com/framework-documentation/front-end/libs/bga-cards/
-// Uncomment the following lines to load the libraries with their types:
-// /** @type {typeof globalThis.BgaAnimations} */
-// const BgaAnimations = await globalThis.importEsmLib('bga-animations', '1.x');
-// /** @type {typeof globalThis.BgaCards} */
-// const BgaCards = await globalThis.importEsmLib('bga-cards', '1.x');
+const BgaAnimations = await globalThis.importEsmLib('bga-animations', '1.x');
+const BgaCards = await globalThis.importEsmLib('bga-cards', '1.x');
 
 /**
  * @typedef {Player & {
  *   id: number,
  *   no: number,
- *   energy: number
+ *   score?: number
  * }} tricktakersPlayer
  */
 /**
+ * @typedef {Object} TricktakersCard
+ * @property {number|string} id
+ * @property {string} type
+ * @property {number|string} [type_arg]
+ * @property {string} [location]
+ * @property {number|string|null} [location_arg]
+ * @property {number|string|null} [locationArg]
+ * @property {string} [suit]
+ * @property {number} [value]
+ * @property {boolean} [faceUp]
+ */
+/**
  * @typedef {Gamedatas<tricktakersPlayer> & {
+ *   hand?: TricktakersCard[],
+ *   trick?: TricktakersCard[]
  * }} tricktakersGamedatas
  */
 /**
-* @typedef {Object} PlayerTurnArgs
-* @property {number[]} playableCardsIds
-*/
-
-/**
- * We create one State class per declared state on the PHP side, to handle all state specific code here.
- * onEnteringState, onLeavingState and onPlayerActivationChange are predefined names that will be called by the framework.
- * When executing code in this state, you can access the args using this.args
+ * @typedef {Object} PlayerTurnArgs
+ * @property {number[]} playableCardsIds
  */
-class PlayerTurn {
-    /** @type {PlayerTurnArgs} */
-    args;
 
-    /**
-     * @param {Game} game
-     * @param {Bga} bga
-     */
+class PlayerTurn {
     constructor(game, bga) {
         this.game = game;
         this.bga = bga;
     }
 
-    /**
-     * This method is called each time we are entering the game state. You can use this method to perform some user interface changes at this moment.
-     * 
-     * @param {PlayerTurnArgs} args 
-     * @param {boolean} isCurrentPlayerActive 
-     */
     onEnteringState(args, isCurrentPlayerActive) {
-        this.bga.statusBar.setTitle(isCurrentPlayerActive ? 
-            _('${you} must play a card or pass') :
-            _('${actplayer} must play a card or pass')
+        this.bga.statusBar.setTitle(isCurrentPlayerActive
+            ? _('${you} must play a card or pass')
+            : _('${actplayer} must play a card or pass')
         );
-      
+
         if (isCurrentPlayerActive) {
-            const playableCardsIds = args.playableCardsIds; // returned by the PlayerTurn::getArgs
-
-            // Add test action buttons in the action status bar, simulating a card click:
-            playableCardsIds.forEach(
-                cardId => this.bga.statusBar.addActionButton(_('Play card with id ${card_id}').replace('${card_id}', `${cardId}`), () => this.onCardClick(cardId))
-            ); 
-
-            this.bga.statusBar.addActionButton(_('Pass'), () => this.bga.actions.performAction("actPass"), { color: 'secondary' }); 
+            args.playableCardsIds.forEach(cardId => {
+                this.bga.statusBar.addActionButton(
+                    _('Play card with id ${card_id}').replace('${card_id}', `${cardId}`),
+                    () => this.onCardClick(cardId)
+                );
+            });
+            this.bga.statusBar.addActionButton(
+                _('Pass'),
+                () => this.bga.actions.performAction('actPass'),
+                { color: 'secondary' }
+            );
         }
     }
 
-    /**
-     * This method is called each time we are leaving the game state. You can use this method to perform some user interface changes at this moment.
-     * 
-     * @param {PlayerTurnArgs} args 
-     * @param {boolean} isCurrentPlayerActive 
-     */
-    onLeavingState(args, isCurrentPlayerActive) {
-    }
-
-    /**
-     * This method is called each time the current player becomes active or inactive in a MULTIPLE_ACTIVE_PLAYER state. You can use this method to perform some user interface changes at this moment.
-     * on MULTIPLE_ACTIVE_PLAYER states, you may want to call this function in onEnteringState using `this.onPlayerActivationChange(args, isCurrentPlayerActive)` at the end of onEnteringState.
-     * If your state is not a MULTIPLE_ACTIVE_PLAYER one, you can delete this function.
-     * 
-     * @param {PlayerTurnArgs} args 
-     * @param {boolean} isCurrentPlayerActive 
-     */
-    onPlayerActivationChange(args, isCurrentPlayerActive) {
-    }
-
-    /**
-     * @param {number} card_id 
-     */
-    onCardClick(card_id) {
-        console.log('onCardClick', card_id);
-
-        this.bga.actions.performAction("actPlayCard", { 
-            card_id,
-        }).then(() =>  {                
-            // What to do after the server call if it succeeded
-            // (most of the time, nothing, as the game will react to notifs / change of state instead, so you can delete the `then`)
-        });        
+    onCardClick(cardId) {
+        this.bga.actions.performAction('actPlayCard', { card_id: cardId });
     }
 }
 
 export class Game {
-    /**
-     * @param {Bga} bga
-     */
     constructor(bga) {
-        console.log('tricktakers constructor');
         this.bga = bga;
-
-        // Declare the State classes
-        this.playerTurn = new PlayerTurn(this, bga);
-        this.bga.states.register('PlayerTurn', this.playerTurn);
-
-        // Uncomment the next line to show debug informations about state changes in the console. Remove before going to production!
-        // this.bga.states.logger = console.log;
-            
-        // Here, you can init the global variables of your user interface
-        // Example:
-        // this.myGlobalValue = 0;
+        this.bga.states.register('PlayerTurn', new PlayerTurn(this, bga));
+        this.playerStocks = {};
     }
-    
-    /*
-        setup:
-        
-        This method must set up the game user interface according to current game situation specified
-        in parameters.
-        
-        The method is called each time the game interface is displayed to a player, ie:
-        _ when the game starts
-        _ when a player refreshes the game page (F5)
-        
-        "gamedatas" argument contains all datas retrieved by your "getAllDatas" PHP method.
-    */
-    
-    /**
-     * @param {tricktakersGamedatas} gamedatas
-     */
-    setup(gamedatas) {
-        console.log("Starting game setup", gamedatas);
+
+    /** @param {tricktakersGamedatas} gamedatas */
+    async setup(gamedatas) {
         this.gamedatas = gamedatas;
-
-        // Example to add a div on the game area
         this.bga.gameArea.getElement().insertAdjacentHTML('beforeend', `
-            <div id="player-tables"></div>
+            <div id="tricktakers-game">
+                <section id="tricktakers-status" class="tt-panel" aria-label="${_('Game status')}">
+                    <div><span>${_('Round')}</span><strong id="tt-round">— / 3</strong></div>
+                    <div><span>${_('Trick')}</span><strong id="tt-trick-number">— / 5</strong></div>
+                    <div><span>${_('Leader')}</span><strong id="tt-leader">—</strong></div>
+                    <div><span>${_('Uprising')}</span><strong id="tt-uprising">${_('Inactive')}</strong></div>
+                </section>
+
+                <section class="tt-panel tt-trick-panel">
+                    <h2>${_('Current trick')}</h2>
+                    <div id="tricktakers-trick" class="tt-card-stock tt-trick-stock"></div>
+                    <p id="tt-trick-empty" class="tt-empty">${_('Played cards will appear here')}</p>
+                </section>
+
+                <section id="tricktakers-players" aria-label="${_('Players')}"></section>
+
+                <section class="tt-panel tt-hand-panel">
+                    <h2>${_('Your hand')}</h2>
+                    <div id="tricktakers-hand" class="tt-card-stock tt-hand-stock"></div>
+                    <p id="tt-hand-empty" class="tt-empty">${_('Your cards will appear here')}</p>
+                </section>
+
+                <details class="tt-panel tt-component-reference">
+                    <summary>${_('Text component reference')}</summary>
+                    <div class="tt-reference-content">
+                        <h3>${_('Cards')}</h3>
+                        <div id="tricktakers-card-reference" class="tt-card-stock tt-reference-stock"></div>
+                        <p class="tt-card-legend">${_('Suit codes')}: R — ${_('Red')}, B — ${_('Blue')}, G — ${_('Green')}, K — ${_('Black')}</p>
+                        <h3>${_('Base characters')}</h3>
+                        <div id="tricktakers-character-reference" class="tt-character-reference"></div>
+                        <h3>${_('Crowns and tokens')}</h3>
+                        <div class="tt-token-reference">
+                            <span><span class="tt-crown tt-crown-gold" aria-hidden="true">G</span> ${_('Gold crown')}</span>
+                            <span><span class="tt-crown tt-crown-black" aria-hidden="true">B</span> ${_('Black crown')}</span>
+                            <span><span class="tt-token tt-token-lead">LEAD</span> ${_('Leader token')}</span>
+                            <span><span class="tt-token tt-token-uprising">UPRISING</span> ${_('Uprising token')}</span>
+                            <span><span class="tt-token tt-token-reserve">RESERVE</span> ${_('Reserve token')}</span>
+                        </div>
+                    </div>
+                </details>
+            </div>
         `);
-        
-        // Setting up player boards
-        Object.values(gamedatas.players).forEach(player => {
-            // example of setting up players boards
-            this.bga.playerPanels.getElement(player.id).insertAdjacentHTML('beforeend', `
-                <span id="energy-player-counter-${player.id}"></span> Energy
-            `);
-            const counter = new ebg.counter();
-            counter.create(`energy-player-counter-${player.id}`, {
-                value: player.energy,
-                playerCounter: 'energy',
-                playerId: player.id
-            });
 
-            // example of adding a div for each player
-            document.getElementById('player-tables').insertAdjacentHTML('beforeend', `
-                <div id="player-table-${player.id}">
-                    <strong>${player.name}</strong>
-                    <div>Player zone content goes here</div>
-                </div>
-            `);
-        });
-        
-        // TODO: Set up your game interface here, according to "gamedatas"
-        
+        Object.values(gamedatas.players).forEach(player => this.setupPlayer(player));
+        this.setupCardManager();
 
-        // Setup game notifications to handle (see "setupNotifications" method below)
+        const hand = (gamedatas.hand ?? []).map(card => this.normalizeCard(card));
+        const trick = (gamedatas.trick ?? []).map(card => this.normalizeCard(card));
+        await this.handStock.addCards(hand);
+        await this.trickStock.addCards(trick);
+        await this.referenceStock.addCards(this.getReferenceCards());
+        this.updateEmptyState('hand', hand.length);
+        this.updateEmptyState('trick', trick.length);
+        this.setupCharacterReference();
         this.setupNotifications();
-
-        console.log( "Ending game setup" );
     }
 
-    ///////////////////////////////////////////////////
-    //// Utility methods
-    
-    /*
-    
-        Here, you can defines some utility methods that you can use everywhere in your javascript
-        script. Typically, functions that are used in multiple state classes or outside a state class.
-    
-    */
+    setupPlayer(player) {
+        const playerName = this.escapeHtml(player.name);
+        const color = String(player.color).replace(/[^0-9a-f]/gi, '');
+        this.bga.playerPanels.getElement(player.id).insertAdjacentHTML('beforeend', `
+            <div class="tt-player-panel" style="--tt-player-color: #${color}">
+                <span title="${_('Gold crowns')}">G <strong id="tt-panel-gold-${player.id}">0</strong></span>
+                <span title="${_('Black crowns')}">B <strong id="tt-panel-black-${player.id}">0</strong></span>
+                <span>${_('Tricks')} <strong id="tt-panel-tricks-${player.id}">0</strong></span>
+            </div>
+        `);
+        document.getElementById('tricktakers-players').insertAdjacentHTML('beforeend', `
+            <article id="tricktakers-player-${player.id}" class="tt-player-zone" style="--tt-player-color: #${color}">
+                <h3>${playerName}</h3>
+                <div id="tt-player-character-${player.id}" class="tt-player-character">${_('No character')}</div>
+                <dl class="tt-player-stats">
+                    <div><dt>${_('Score')}</dt><dd id="tt-player-score-${player.id}">${player.score ?? 0}</dd></div>
+                    <div><dt>${_('Tricks')}</dt><dd id="tt-player-tricks-${player.id}">0</dd></div>
+                    <div><dt>${_('Gold crowns')}</dt><dd id="tt-player-gold-${player.id}">0</dd></div>
+                    <div><dt>${_('Black crowns')}</dt><dd id="tt-player-black-${player.id}">0</dd></div>
+                </dl>
+            </article>
+        `);
+    }
 
-    
-    ///////////////////////////////////////////////////
-    //// Reaction to cometD notifications
-
-    /*
-        setupNotifications:
-        
-        In this method, you associate each of your game notifications with your local method to handle it.
-        
-        Note: game notification names correspond to "bga->notify->all" calls in your Game.php file.
-    
-    */
-    setupNotifications() {
-        console.log( 'notifications subscriptions setup' );
-        
-        // automatically listen to the notifications, based on the `notif_xxx` function on this class. 
-        // Uncomment the logger param to see debug information in the console about notifications.
-        this.bga.notifications.setupPromiseNotifications({
-            // logger: console.log
+    setupCardManager() {
+        this.animationManager = new BgaAnimations.Manager({
+            animationsActive: () => this.bga.gameui.bgaAnimationsActive(),
         });
+        this.cardsManager = new BgaCards.Manager({
+            animationManager: this.animationManager,
+            type: 'tricktakers-card',
+            cardWidth: 92,
+            cardHeight: 132,
+            cardBorderRadius: 8,
+            getId: card => card.id,
+            setupFrontDiv: (card, div) => this.setupCardFront(card, div),
+            setupBackDiv: (card, div) => {
+                div.classList.add('tt-card-face', 'tt-card-back');
+                div.innerHTML = '<span>TRICK<br>TAKERs</span>';
+                if (card.faceUp === false) {
+                    div.setAttribute('aria-label', _('Face-down card'));
+                } else {
+                    div.setAttribute('aria-hidden', 'true');
+                }
+            },
+            isCardVisible: card => card.faceUp !== false,
+        });
+        this.handStock = new BgaCards.HandStock(
+            this.cardsManager,
+            document.getElementById('tricktakers-hand')
+        );
+        this.trickStock = new BgaCards.LineStock(
+            this.cardsManager,
+            document.getElementById('tricktakers-trick')
+        );
+        this.referenceStock = new BgaCards.LineStock(
+            this.cardsManager,
+            document.getElementById('tricktakers-card-reference')
+        );
     }
-    
-    // TODO: from this point and below, you can write your game notifications handling methods
-    
-    /*
-    Example:
-    async notif_cardPlayed( args ) {
-        // Note: args contains the arguments specified during you "notifyAllPlayers" / "notifyPlayer" PHP call
-        
-        // TODO: play the card in the user interface.
+
+    setupCardFront(card, div) {
+        div.classList.add('tt-card-face', `tt-card-${card.type}`);
+        div.dataset.type = card.type;
+        if (card.faceUp === false) {
+            div.setAttribute('aria-hidden', 'true');
+            return;
+        }
+        if (card.suit) {
+            div.dataset.suit = card.suit;
+        }
+        if (card.value !== undefined) {
+            div.dataset.value = card.value;
+        }
+
+        if (card.type === 'number') {
+            const suitLabels = {
+                red: _('Red'),
+                blue: _('Blue'),
+                green: _('Green'),
+                black: _('Black'),
+            };
+            const suitCodes = { red: 'R', blue: 'B', green: 'G', black: 'K' };
+            const code = suitCodes[card.suit] ?? '?';
+            div.innerHTML = `
+                <span class="tt-card-corner">${code}</span>
+                <strong class="tt-card-value">${card.value}</strong>
+                <span class="tt-card-corner tt-card-corner-bottom">${code}</span>
+            `;
+            div.setAttribute('aria-label', `${suitLabels[card.suit] ?? card.suit} ${card.value}`);
+            return;
+        }
+
+        const specialCards = {
+            rare: { title: _('Rare'), className: 'tt-card-rare' },
+            flag: { title: _('White flag'), className: 'tt-card-flag' },
+            berserk: { title: _('Berserk'), className: 'tt-card-berserk' },
+        };
+        const special = specialCards[card.type] ?? { title: card.type, className: '' };
+        div.classList.add(special.className);
+        div.innerHTML = `<strong class="tt-card-special">${special.title}</strong>`;
+        div.setAttribute('aria-label', special.title);
     }
-    */
+
+    normalizeCard(card) {
+        return {
+            ...card,
+            type_arg: card.type_arg ?? card.value ?? 0,
+            location: card.location ?? 'hand',
+            location_arg: card.location_arg ?? card.locationArg ?? null,
+        };
+    }
+
+    getReferenceCards() {
+        const cards = [
+            { id: 'preview-red', type: 'number', suit: 'red', value: 1 },
+            { id: 'preview-blue', type: 'number', suit: 'blue', value: 5 },
+            { id: 'preview-green', type: 'number', suit: 'green', value: 9 },
+            { id: 'preview-black', type: 'number', suit: 'black', value: 4 },
+            { id: 'preview-ten', type: 'number', suit: 'black', value: 10 },
+            { id: 'preview-rare', type: 'rare' },
+            { id: 'preview-flag', type: 'flag' },
+            { id: 'preview-berserk', type: 'berserk' },
+            { id: 'preview-back', type: 'number', faceUp: false },
+        ];
+        return cards.map(card => this.normalizeCard({ ...card, location: 'reference' }));
+    }
+
+    setupCharacterReference() {
+        const characters = [
+            { id: '1A', name: _('King') },
+            { id: '2A', name: _('Gambler') },
+            { id: '3A', name: _('Resistance') },
+            { id: '4A', name: _('Hermit') },
+            { id: '5A', name: _('Berserk') },
+        ];
+        document.getElementById('tricktakers-character-reference').innerHTML = characters.map(character => `
+            <div class="tt-character-card">
+                <strong>${character.id}</strong>
+                <span>${character.name}</span>
+            </div>
+        `).join('');
+    }
+
+    updateEmptyState(zone, cardCount) {
+        document.getElementById(`tt-${zone}-empty`).hidden = cardCount > 0;
+    }
+
+    escapeHtml(value) {
+        const div = document.createElement('div');
+        div.textContent = String(value);
+        return div.innerHTML;
+    }
+
+    setupNotifications() {
+        this.bga.notifications.setupPromiseNotifications();
+    }
 }
