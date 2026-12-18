@@ -56,9 +56,23 @@
 }
 
 .tt-trick-panel,
-.tt-hand-panel {
+.tt-hand-panel,
+.tt-won-panel {
     min-height: 190px;
     position: relative;
+}
+
+.tt-section-heading {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+}
+
+.tt-section-heading > span {
+    color: var(--tt-muted);
+    font-size: 13px;
 }
 
 .tt-card-stock {
@@ -66,9 +80,15 @@
 }
 
 .tt-trick-stock,
-.tt-hand-stock {
+.tt-hand-stock,
+.tt-won-stock {
     align-items: center;
     justify-content: center;
+}
+
+.tt-hand-stock .bga-cards_selectable-card {
+    cursor: pointer;
+    filter: drop-shadow(0 0 5px #d39b27);
 }
 
 .tt-empty {
